@@ -1,8 +1,8 @@
 using Godot;
-using OSK.Petra.Abilities.Lifetimes;
 using OSK.Petra.Abilities.Models;
+using OSK.Petra.Godot.Abilities.Data.Lifetimes;
 
-namespace OSK.Petra.Godot.Abilities.Data.Lifetimes;
+namespace OSK.Petra.Godot.Abilities.Data.Lifetimes.Proximity;
 
 /// <summary>
 /// Configures a lifetime that completes once the effect's owner moves further than a set distance from the user that applied it
@@ -10,7 +10,7 @@ namespace OSK.Petra.Godot.Abilities.Data.Lifetimes;
 /// <remarks>
 /// 💡Notes:
 /// <list type="bullet">
-/// <item>Requires an <c>IParticipantDistanceCalculator</c> registered in the service container.</item>
+/// <item>Distances are measured by <see cref="GodotProximityLifetime"/>, so the user and owner must both be <see cref="Node3D"/>s or both be <see cref="Node2D"/>s.</item>
 /// </list>
 /// </remarks>
 [Tool]
@@ -30,8 +30,8 @@ public partial class ProximityLifetimeResource : EffectLifetimeResource
     #region EffectLifetimeResource Overrides
 
     /// <inheritdoc/>
-    public override IEffectLifetime GetLifetime()
-        => new ProximityLifetime(MaxDistance);
+    public override IEffectLifetime ToEffectLifetime()
+        => new GodotProximityLifetime(MaxDistance);
 
     #endregion
 }

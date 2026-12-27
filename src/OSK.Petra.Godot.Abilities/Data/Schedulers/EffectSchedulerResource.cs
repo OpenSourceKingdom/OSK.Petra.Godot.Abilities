@@ -16,7 +16,7 @@ public abstract partial class EffectSchedulerResource : Resource
     /// Creates the scheduler used by the ability system
     /// </summary>
     /// <returns>The effect scheduler</returns>
-    public abstract IEffectScheduler GetScheduler();
+    public abstract IEffectScheduler ToEffectScheduler();
 
     #endregion
 }

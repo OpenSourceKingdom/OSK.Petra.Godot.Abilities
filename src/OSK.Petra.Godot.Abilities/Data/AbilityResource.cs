@@ -1,5 +1,6 @@
 using Godot;
 using OSK.Petra.Abilities.Models;
+using OSK.Petra.Godot.Abilities.Data.Targeting;
 using OSK.Petra.Godot.Primitives.Data;
 using OSK.Petra.Godot.Primitives.Data.Nullables;
 using OSK.Petra.Godot.Provisions;
@@ -26,6 +27,12 @@ public partial class AbilityResource : Resource, IAbility
 
     [Export(PropertyHint.MultilineText)]
     private string _description;
+
+    /// <summary>
+    /// The icon that represents the ability in the UI
+    /// </summary>
+    [Export]
+    public Texture2D Icon { get; set; }
 
     [Export]
     private string[] _tags = [];
@@ -66,6 +73,12 @@ public partial class AbilityResource : Resource, IAbility
     /// </summary>
     [Export]
     public bool IsInterruptible { get; set; } = true;
+
+    /// <summary>
+    /// How the ability picks its targets. Required when any effect requires a target, unless a provider is passed to <see cref="ToAbilityDetails"/>
+    /// </summary>
+    [Export]
+    public TargetingResource Targeting { get; set; }
 
     /// <summary>
     /// The effects the ability applies
@@ -135,24 +148,24 @@ public partial class AbilityResource : Resource, IAbility
     /// <remarks>
     /// 💡Notes:
     /// <list type="bullet">
-    /// <item>Returns the base stats by default, with each effect's details from <see cref="EffectResource.GetDetails"/>. Override it to scale them by the user's level or state.</item>
-    /// <item>The target provider is passed in rather than configured, since providers hold state for one user's executions.</item>
+    /// <item>Returns the base stats by default, with each effect's details from <see cref="EffectResource.ToEffectDetails"/>. Override it to scale them by the user's level or state.</item>
+    /// <item>Without a <paramref name="targetProvider"/>, a new one is created from <see cref="Targeting"/>. Providers that hold a selection, such as designated targeting, should be created once with <see cref="TargetingResource.CreateProvider"/> and passed in, so a refresh doesn't drop the selection.</item>
     /// </list>
     /// </remarks>
     /// <param name="user">The user that has the ability</param>
-    /// <param name="targetProvider">The provider that picks the ability's targets. Required when any effect requires a target</param>
+    /// <param name="targetProvider">The provider that picks the ability's targets, instead of one created from <see cref="Targeting"/></param>
     /// <returns>The ability details</returns>
-    public virtual AbilityDetails GetDetails(IAbilityUser user, IAbilityTargetProvider targetProvider = null)
+    public virtual AbilityDetails ToAbilityDetails(IAbilityUser user, IAbilityTargetProvider targetProvider = null)
         => new()
         {
             Ability = this,
-            Cooldown = Cooldown?.GetCooldown(),
+            Cooldown = Cooldown?.ToAbilityCooldown(),
             ExecutionTime = (TimeSpan?)ExecutionTime,
-            TargetProvider = targetProvider,
+            TargetProvider = targetProvider ?? Targeting?.CreateProvider(user),
             RequiredProvisions = [.. (RequiredProvisions ?? []).ToProvisions()],
             Chance = (float?)Chance,
             IsInterruptible = IsInterruptible,
-            Effects = [.. (Effects ?? []).Select(effect => effect.GetDetails(user))]
+            Effects = [.. (Effects ?? []).Select(effect => effect.ToEffectDetails(user))]
         };
 
     #endregion

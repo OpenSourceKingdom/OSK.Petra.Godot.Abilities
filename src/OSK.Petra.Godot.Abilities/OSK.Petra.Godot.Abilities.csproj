@@ -5,7 +5,7 @@
 		<LangVersion>14</LangVersion>
 		<IncludeBuildOutput>false</IncludeBuildOutput>
 
-		<Description>Provides Godot resources for configuring abilities, effects, cooldowns, lifetimes and schedulers from the editor, for use with the Petra ability system.</Description>
+		<Description>Provides Godot resources for configuring abilities, effects, cooldowns, lifetimes, schedulers, targeting and target validators from the editor, for use with the Petra ability system.</Description>
 		<PackageTags>OpenSourceKingdom, OpenSource, Petra, Game, Framework, Suite, Tool, Ability, Abilities, Skill, Spell, Effect, Buff, Debuff, Cooldown, Stun, Modifier, RPG, Combat, Godot</PackageTags>
 		<Title>OSK.Petra.Godot.Abilities</Title>
 		<Authors>BlankDev117</Authors>
@@ -26,7 +26,7 @@
 		<None Include="..\OSK.Petra.Godot.targets" Pack="true" PackagePath="buildTransitive\$(MSBuildProjectName).targets" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="OSK.Petra.Abilities" Version="0.1.0-beta001" />
+		<PackageReference Include="OSK.Petra.Abilities" Version="0.1.0-beta015" />
 		<PackageReference Include="OSK.Petra.Godot.Primitives" Version="0.4.0" />
 		<PackageReference Include="OSK.Petra.Godot.Provisions" Version="0.1.0" />
 	</ItemGroup>

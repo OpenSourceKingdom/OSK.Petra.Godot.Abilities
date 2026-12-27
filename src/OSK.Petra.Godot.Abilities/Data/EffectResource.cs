@@ -2,9 +2,11 @@ using Godot;
 using OSK.Petra.Abilities.Models;
 using OSK.Petra.Godot.Abilities.Data.Lifetimes;
 using OSK.Petra.Godot.Abilities.Data.Schedulers;
+using OSK.Petra.Godot.Abilities.Data.Validators;
 using OSK.Petra.Godot.Primitives.Data;
 using OSK.Petra.Godot.Primitives.Data.Nullables;
 using System;
+using System.Linq;
 
 namespace OSK.Petra.Godot.Abilities.Data;
 
@@ -26,6 +28,12 @@ public abstract partial class EffectResource : Resource, IEffect
     [Export(PropertyHint.MultilineText)]
     private string _description;
 
+    /// <summary>
+    /// The icon that represents the effect in the UI, such as a buff or debuff icon
+    /// </summary>
+    [Export]
+    public Texture2D Icon { get; set; }
+
     [Export]
     private string[] _tags = [];
 
@@ -36,7 +44,14 @@ public abstract partial class EffectResource : Resource, IEffect
     private EffectStackReductionBehavior _stackReductionBehavior;
 
     [Export]
-    private bool _requiresTarget;
+    private EffectTargeting _targeting;
+
+    /// <summary>
+    /// Optional conditions that one of the ability's targets must meet to get the effect, such as being an enemy. It must meet all of them.
+    /// Not used when the effect targets the user
+    /// </summary>
+    [Export]
+    public TargetValidatorResource[] Validators { get; set; } = [];
 
     /// <summary>
     /// The base most stacks the effect can have on one owner. Unset, or anything below 1, means the effect doesn't stack
@@ -89,9 +104,9 @@ public abstract partial class EffectResource : Resource, IEffect
     /// <param name="tags">Labels for grouping effects</param>
     /// <param name="stackIncrementBehavior">What happens when the effect is applied to an owner that already has it</param>
     /// <param name="stackReductionBehavior">What happens when the effect's lifetime completes while it has more than one stack</param>
-    /// <param name="requiresTarget">Whether the effect must be applied to a target</param>
+    /// <param name="targeting">Who the effect is applied to: the ability's targets or its user</param>
     protected EffectResource(Guid id, string name, string description, string[] tags,
-        EffectStackIncrementBehavior stackIncrementBehavior, EffectStackReductionBehavior stackReductionBehavior, bool requiresTarget)
+        EffectStackIncrementBehavior stackIncrementBehavior, EffectStackReductionBehavior stackReductionBehavior, EffectTargeting targeting = EffectTargeting.Required)
     {
         _id = new GuidIdentifier(id);
         _name = name;
@@ -99,7 +114,7 @@ public abstract partial class EffectResource : Resource, IEffect
         _tags = tags ?? [];
         _stackIncrementBehavior = stackIncrementBehavior;
         _stackReductionBehavior = stackReductionBehavior;
-        _requiresTarget = requiresTarget;
+        _targeting = targeting;
     }
 
     #endregion
@@ -125,7 +140,13 @@ public abstract partial class EffectResource : Resource, IEffect
     public EffectStackReductionBehavior StackReductionBehavior => _stackReductionBehavior;
 
     /// <inheritdoc/>
-    public bool RequiresTarget => _requiresTarget;
+    public EffectTargeting Targeting => _targeting;
+
+    /// <summary>
+    /// Whether the target meets every condition in <see cref="Validators"/>. Empty entries are ignored
+    /// </summary>
+    public virtual bool CanApplyTo(IAbilityUser user, IAbilityTarget target)
+        => (Validators ?? []).All(validator => validator is null || validator.IsValid(user, target));
 
     /// <inheritdoc/>
     public abstract void Apply(IEffectContext context);
@@ -148,15 +169,15 @@ public abstract partial class EffectResource : Resource, IEffect
     /// </remarks>
     /// <param name="user">The user that has the ability applying this effect</param>
     /// <returns>The effect details</returns>
-    public virtual EffectDetails GetDetails(IAbilityUser user)
+    public virtual EffectDetails ToEffectDetails(IAbilityUser user)
         => new()
         {
             Effect = this,
             MaxStacks = (int?)MaxStacks,
             Chance = (float?)Chance,
             ChanceScope = ChanceScope,
-            Lifetime = Lifetime?.GetLifetime(),
-            Scheduler = Scheduler?.GetScheduler()
+            Lifetime = Lifetime?.ToEffectLifetime(),
+            Scheduler = Scheduler?.ToEffectScheduler()
         };
 
     #endregion

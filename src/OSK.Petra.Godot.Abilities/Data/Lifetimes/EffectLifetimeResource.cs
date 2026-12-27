@@ -16,7 +16,7 @@ public abstract partial class EffectLifetimeResource : Resource
     /// Creates the lifetime used by the ability system
     /// </summary>
     /// <returns>The effect lifetime</returns>
-    public abstract IEffectLifetime GetLifetime();
+    public abstract IEffectLifetime ToEffectLifetime();
 
     #endregion
 }

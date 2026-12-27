@@ -1,9 +1,10 @@
 using Godot;
 using OSK.Petra.Abilities.Models;
 using OSK.Petra.Abilities.Schedulers;
+using OSK.Petra.Godot.Abilities.Data.Schedulers;
 using OSK.Petra.Godot.Primitives.Data;
 
-namespace OSK.Petra.Godot.Abilities.Data.Schedulers;
+namespace OSK.Petra.Godot.Abilities.Data.Schedulers.Interval;
 
 /// <summary>
 /// Configures a scheduler that runs the effect once every interval
@@ -31,7 +32,7 @@ public partial class IntervalSchedulerResource : EffectSchedulerResource
     #region EffectSchedulerResource Overrides
 
     /// <inheritdoc/>
-    public override IEffectScheduler GetScheduler()
+    public override IEffectScheduler ToEffectScheduler()
         => new IntervalScheduler(Interval?.Value ?? default, ExecuteImmediately);
 
     #endregion

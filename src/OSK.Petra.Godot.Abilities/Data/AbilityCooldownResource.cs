@@ -33,7 +33,7 @@ public partial class AbilityCooldownResource : Resource
     /// Creates the cooldown used by the ability system
     /// </summary>
     /// <returns>The cooldown</returns>
-    public AbilityCooldown GetCooldown()
+    public AbilityCooldown ToAbilityCooldown()
         => new()
         {
             Duration = Duration?.Value ?? default,
